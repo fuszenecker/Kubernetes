@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 1 * *" # monthly: does it still install?
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install on a real K3s
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    env:
+      DOMAIN: ci.test
+      ISSUER: selfsigned
+      REGISTRY_USER: tester:only-for-this-test
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the scripts
+        run: shellcheck ./*.sh
+
+      - name: Install K3s
+        run: |
+          ./install-k3s.sh
+          echo "KUBECONFIG=$HOME/.kube/k3s.yaml" >> "$GITHUB_ENV"
+
+      - name: Install the platform
+        run: ./install.sh
+
+      - name: Install the registry
+        run: |
+          kubectl create namespace registry
+          docker run --rm --entrypoint htpasswd httpd:2.4-alpine -Bbn "${REGISTRY_USER%%:*}" "${REGISTRY_USER#*:}" > users
+          kubectl create secret generic registry-users -n registry --from-file=htpasswd=users
+          envsubst '$DOMAIN' < optional/registry.yaml | kubectl apply -f -
+          kubectl rollout status deployment/registry -n registry --timeout=3m
+
+      - name: Test
+        run: ./test.sh
+
+      - name: Install again, over the running one
+        run: ./install.sh && ./test.sh
+
+      - name: State of the cluster
+        if: always()
+        run: |
+          kubectl get pods,pvc,gateways,httproutes,certificates -A || true
+          kubectl top node || true
+          kubectl get events -A --field-selector type=Warning | tail -40 || true
+          kubectl logs -n kube-system deployment/traefik --tail=40 || true

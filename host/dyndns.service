@@ -1,0 +1,12 @@
+[Unit]
+Description=Update the dynamic DNS record
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+# Two lines, readable by root only: URL4=https://... and URL6=https://...
+EnvironmentFile=/etc/dyndns.env
+ExecStart=/usr/bin/curl -4fsS --retry 3 -o /dev/null ${URL4}
+ExecStart=/usr/bin/curl -6fsS --retry 3 -o /dev/null ${URL6}

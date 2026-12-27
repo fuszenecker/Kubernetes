@@ -1,0 +1,17 @@
+# Settings of the Traefik that K3s installs: turns on the Gateway API
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    providers:
+      kubernetesGateway:
+        enabled: true
+        gatewayClass: traefik
+    # Both are in platform/gateway.yaml
+    gateway:
+      enabled: false
+    gatewayClass:
+      enabled: false

@@ -1,0 +1,8 @@
+# Only names the version, in a form that Dependabot can update. install.sh installs the dependency itself.
+apiVersion: v2
+name: pin-alloy
+version: 1.0.0
+dependencies:
+  - name: alloy
+    version: 1.17.0
+    repository: https://grafana.github.io/helm-charts

@@ -1,0 +1,48 @@
+# Sized for one small machine. Every volume uses the default storage class (local-path in K3s).
+
+fullnameOverride: prometheus
+
+# K3s runs these inside its own process, there is nothing to scrape
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }
+kubeEtcd: { enabled: false }
+
+# Enable it, and give it a receiver, to get notifications
+alertmanager: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    retentionSize: 7GB
+    # Take the monitors and the rules of every application, not only those of this release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 8Gi
+
+grafana:
+  fullnameOverride: grafana
+  admin:
+    existingSecret: grafana-admin # created by install.sh with a random password
+    userKey: username
+    passwordKey: password
+  deploymentStrategy:
+    type: Recreate # the volume can be attached to one pod only
+  persistence:
+    enabled: true
+    size: 1Gi
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki:3100
