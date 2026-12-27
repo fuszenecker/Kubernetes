@@ -20,7 +20,8 @@ flowchart LR
 
 ## Quick start
 
-You need a Debian-like Linux with 4 GB of memory, [Helm](https://helm.sh/docs/intro/install/), and `envsubst`
+You need a Debian-like Linux with 8 GB of memory (a fresh installation uses about 3.5 GB, the system
+included), [Helm](https://helm.sh/docs/intro/install/), and `envsubst`
 (package `gettext-base`).
 
 ```sh
