@@ -1,0 +1,27 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: helm
+    directories:
+      - /charts/cert-manager
+      - /charts/kube-prometheus-stack
+      - /charts/loki
+      - /charts/alloy
+    schedule:
+      interval: weekly
+    groups:
+      charts:
+        patterns: ["*"]
+
+  # The images in the manifests
+  - package-ecosystem: docker
+    directories:
+      - /apps
+      - /optional
+    schedule:
+      interval: weekly

@@ -1,0 +1,6 @@
+crds:
+  enabled: true
+config:
+  # Certificates for the annotated Gateways, and HTTP-01 challenges through a Gateway
+  gatewayAPI:
+    enabled: true
