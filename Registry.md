@@ -72,7 +72,7 @@ podLabels: {}
 
 image:
   repository: registry
-  tag: 2.7.1
+  tag: 2.8.3
   pullPolicy: IfNotPresent
 
 service:
